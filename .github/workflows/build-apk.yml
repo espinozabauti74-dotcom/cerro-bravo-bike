@@ -28,14 +28,9 @@ jobs:
         continue-on-error: true
 
       - name: Compilar APK Debug
-        run: |
-          if [ -f "./gradlew" ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug
-          else
-            gradle assembleDebug
-          fi
-
+      - name: Crear google-services.json
+        run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > app/google-services.json
+        
       - name: Subir APK compilado
         uses: actions/upload-artifact@v4
         with:
