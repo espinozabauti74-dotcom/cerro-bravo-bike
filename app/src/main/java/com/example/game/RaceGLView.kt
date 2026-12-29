@@ -5,7 +5,9 @@ import android.opengl.GLSurfaceView
 import android.view.MotionEvent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.RacerState
@@ -37,15 +39,22 @@ fun RaceGLView(
     onRendererReady: (DownhillGLRenderer) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val currentGetControls by rememberUpdatedState(getControls)
+    val currentGetRivals by rememberUpdatedState(getRivals)
+    val currentGetReplayState by rememberUpdatedState(getReplayState)
+    val currentGetLiveCameraMode by rememberUpdatedState(getLiveCameraMode)
+    val currentOnHudTick by rememberUpdatedState(onHudTick)
+    val currentOnFrameAdvanced by rememberUpdatedState(onFrameAdvanced)
+
     val renderer = remember(physics.track.definition.id) {
         DownhillGLRenderer(
             physics = physics,
-            getControls = getControls,
-            getRivals = getRivals,
-            getReplayState = getReplayState,
-            getLiveCameraMode = getLiveCameraMode,
-            onHudTick = onHudTick,
-            onFrameAdvanced = onFrameAdvanced,
+            getControls = { currentGetControls() },
+            getRivals = { currentGetRivals() },
+            getReplayState = { currentGetReplayState() },
+            getLiveCameraMode = { currentGetLiveCameraMode() },
+            onHudTick = { currentOnHudTick() },
+            onFrameAdvanced = { currentOnFrameAdvanced(it) },
         ).also(onRendererReady)
     }
 

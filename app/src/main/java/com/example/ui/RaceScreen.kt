@@ -252,9 +252,10 @@ fun RaceScreen(
             }
             val sm = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
             val dm = context.getSystemService(DisplayManager::class.java)
-            val sensor = sm?.getDefaultSensor(Sensor.TYPE_GRAVITY)
-                ?: sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+            val sensor = sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+                ?: sm?.getDefaultSensor(Sensor.TYPE_GRAVITY)
             var filtered = 0f
+            var lastRotation = -1
             val listener = object : SensorEventListener {
                 override fun onSensorChanged(event: SensorEvent) {
                     val rot = dm?.getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: AndroidSurface.ROTATION_0
@@ -264,11 +265,17 @@ fun RaceScreen(
                         AndroidSurface.ROTATION_180 -> event.values[0]
                         else -> -event.values[0]
                     }
-                    filtered += (axis - filtered) * 0.28f
+                    if (rot != lastRotation) {
+                        lastRotation = rot
+                        filtered = axis
+                        tiltZeroOffset = 0f
+                    } else {
+                        filtered += (axis - filtered) * 0.38f
+                    }
                     rawTiltAxis = filtered
                     val centered = filtered - tiltZeroOffset
-                    val normalized = (centered / 4.2f).coerceIn(-1f, 1f)
-                    tiltSteer = if (abs(normalized) < 0.06f) 0f else normalized
+                    val normalized = (centered / 3.4f).coerceIn(-1f, 1f)
+                    tiltSteer = if (abs(normalized) < 0.05f) 0f else normalized
                 }
                 override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
             }
