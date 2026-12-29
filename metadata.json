@@ -1,0 +1,6 @@
+{
+  "name": "Cerro Bravo",
+  "description": "Juego 3D de descenso urbano en primera persona por barrios y cerros de Argentina con física avanzada, personalización, repeticiones en cámara lenta, mandos Bluetooth, multijugador en línea y radio de voz.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

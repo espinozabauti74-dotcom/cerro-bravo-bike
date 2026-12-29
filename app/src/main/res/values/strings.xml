@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Cerro Bravo</string>
+    <string name="brand_tagline">CAMPEONATO DE DESCENSO URBANO · ARGENTINA</string>
+    <string name="nav_play">Pistas</string>
+    <string name="nav_garage">Garaje</string>
+    <string name="nav_records">Récords</string>
+    <string name="nav_controls">Mandos</string>
+    <string name="action_race">LARGAR</string>
+    <string name="action_retry">REINTENTAR</string>
+    <string name="action_replay">CÁMARA LENTA</string>
+    <string name="action_exit">SALIR</string>
+    <string name="gamepad_connected">Mando Bluetooth conectado</string>
+    <string name="gamepad_waiting">Conectá un mando Bluetooth o usá controles táctiles.</string>
+</resources>

@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "RiderProfile": {
+      "title": "RiderProfile",
+      "description": "Private player profile, active bike/moto build, stats, and control preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the rider." },
+        "displayName": { "type": "string", "description": "Public rider nickname (2-30 chars)." },
+        "countryCode": { "type": "string", "description": "Two-letter country code (e.g., AR)." },
+        "bikeFrameId": { "type": "string", "description": "Selected frame/chassis component ID." },
+        "bikeForkId": { "type": "string", "description": "Selected suspension fork component ID." },
+        "bikeBrakesId": { "type": "string", "description": "Selected brakes component ID." },
+        "bikeWheelsId": { "type": "string", "description": "Selected wheels/tires component ID." },
+        "bikeCockpitId": { "type": "string", "description": "Selected handlebar/cockpit component ID." },
+        "bikeLiveryId": { "type": "string", "description": "Selected paint/livery ID." },
+        "bestRankPoints": { "type": "integer", "description": "Total ranking points earned across tracks." },
+        "totalRuns": { "type": "integer", "description": "Total completed downhill runs." },
+        "coins": { "type": "integer", "description": "In-game racing credits earned from runs." },
+        "controlMode": { "type": "string", "enum": ["BUTTONS", "SLIDER", "TILT"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "countryCode",
+        "bikeFrameId",
+        "bikeForkId",
+        "bikeBrakesId",
+        "bikeWheelsId",
+        "bikeCockpitId",
+        "bikeLiveryId",
+        "bestRankPoints",
+        "totalRuns",
+        "coins",
+        "controlMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Global personal-best run entry per rider and track.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the rider." },
+        "riderName": { "type": "string", "description": "Display nickname." },
+        "countryCode": { "type": "string", "description": "Two-letter country code." },
+        "trackId": { "type": "string", "enum": ["villa_31", "fuerte_apache", "cerro_san_bernardo", "barrio_guemes"] },
+        "bikeLabel": { "type": "string", "description": "Summary label of the bike setup used." },
+        "timeMs": { "type": "integer", "description": "Run completion time in milliseconds." },
+        "maxSpeedKmh": { "type": "integer", "description": "Peak speed in km/h." },
+        "airTimeMs": { "type": "integer", "description": "Total air time in milliseconds." },
+        "crashes": { "type": "integer", "description": "Number of wipeouts during the run." },
+        "score": { "type": "integer", "description": "Championship score." },
+        "liveryHex": { "type": "string", "description": "Hex color of rider bike accent (#RRGGBB)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "riderName",
+        "countryCode",
+        "trackId",
+        "bikeLabel",
+        "timeMs",
+        "maxSpeedKmh",
+        "airTimeMs",
+        "crashes",
+        "score",
+        "liveryHex",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RaceRoom": {
+      "title": "RaceRoom",
+      "description": "Online multiplayer race room for synchronized downhill sessions and voice radio.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string", "description": "UID of the room host." },
+        "hostName": { "type": "string", "description": "Nickname of the room host." },
+        "name": { "type": "string", "description": "Room display name." },
+        "trackId": { "type": "string", "enum": ["villa_31", "fuerte_apache", "cerro_san_bernardo", "barrio_guemes"] },
+        "status": { "type": "string", "enum": ["waiting", "countdown", "racing", "finished"] },
+        "maxPlayers": { "type": "integer", "description": "Maximum allowed riders (2-8)." },
+        "memberUids": { "type": "array", "description": "Bounded list of joined UIDs (max 8)." },
+        "playerCount": { "type": "integer", "description": "Current number of joined riders." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "hostUid",
+        "hostName",
+        "name",
+        "trackId",
+        "status",
+        "maxPlayers",
+        "memberUids",
+        "playerCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RacerState": {
+      "title": "RacerState",
+      "description": "Live multiplayer racer telemetry inside a room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Parent room ID." },
+        "userId": { "type": "string", "description": "UID matching document ID." },
+        "riderName": { "type": "string", "description": "Display nickname." },
+        "liveryHex": { "type": "string", "description": "Bike accent hex color (#RRGGBB)." },
+        "progress": { "type": "number", "description": "Normalized track progress 0.0 to 1.0." },
+        "lateralOffset": { "type": "number", "description": "Track lateral position in meters." },
+        "altitude": { "type": "number", "description": "World elevation in meters." },
+        "speedKmh": { "type": "integer", "description": "Current speed in km/h." },
+        "elapsedMs": { "type": "integer", "description": "Current race timer in ms." },
+        "airborne": { "type": "boolean", "description": "Whether racer is in mid-air." },
+        "finished": { "type": "boolean", "description": "Whether racer crossed finish line." },
+        "speaking": { "type": "boolean", "description": "Whether racer PTT voice radio is active." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": [
+        "roomId",
+        "userId",
+        "riderName",
+        "liveryHex",
+        "progress",
+        "lateralOffset",
+        "altitude",
+        "speedKmh",
+        "elapsedMs",
+        "airborne",
+        "finished",
+        "speaking",
+        "updatedAt"
+      ]
+    },
+    "VoiceClip": {
+      "title": "VoiceClip",
+      "description": "Compressed 8kHz mu-law push-to-talk audio packet sent inside a multiplayer room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Parent room ID." },
+        "senderUid": { "type": "string", "description": "UID of sender." },
+        "senderName": { "type": "string", "description": "Nickname of sender." },
+        "audioEncoding": { "type": "string", "enum": ["mulaw8k"] },
+        "durationMs": { "type": "integer", "description": "Clip length in milliseconds (200-6500)." },
+        "audioBase64": { "type": "string", "description": "Base64-encoded mu-law 8kHz mono audio." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." }
+      },
+      "required": [
+        "roomId",
+        "senderUid",
+        "senderName",
+        "audioEncoding",
+        "durationMs",
+        "audioBase64",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/RiderProfile" },
+      "description": "Per-user private rider profile and garage customization."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Global track personal bests keyed by {uid}_{trackId}."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/RaceRoom" },
+      "description": "Multiplayer race lobbies."
+    },
+    "/rooms/{roomId}/racers/{racerId}": {
+      "schema": { "$ref": "#/entities/RacerState" },
+      "description": "Live telemetry and ghost states for racers in a room."
+    },
+    "/rooms/{roomId}/voice/{clipId}": {
+      "schema": { "$ref": "#/entities/VoiceClip" },
+      "description": "Real-time Push-to-Talk voice radio packets inside a room."
+    }
+  }
+}
