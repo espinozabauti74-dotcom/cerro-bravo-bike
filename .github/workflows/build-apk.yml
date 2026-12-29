@@ -28,7 +28,11 @@ jobs:
         continue-on-error: true
 
       - name: Compilar APK Debug
-        working-directory: ./android
+        - name: Compilar APK Debug
+  run: |
+    chmod +x gradlew
+    ./gradlew assembleDebug
+
         run: gradle assembleDebug
 
       - name: Subir APK compilado
