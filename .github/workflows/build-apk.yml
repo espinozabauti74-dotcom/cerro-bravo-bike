@@ -19,6 +19,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Configurar SDK de Android
+        uses: android-actions/setup-android@v3
+
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
@@ -31,8 +34,8 @@ jobs:
 
       - name: Generar Keystore temporal
         run: |
+          rm -f debug.keystore
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-        continue-on-error: true
 
       - name: Compilar APK Debug
         run: |
@@ -43,11 +46,23 @@ jobs:
             gradle assembleDebug
           fi
 
+      - name: Alinear y firmar APK (v2/v3)
+        run: |
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          APK_IN="app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APK_IN" ]; then
+            APK_IN=$(find app/build/outputs/apk -name "*.apk" | head -n 1)
+          fi
+          $BUILD_TOOLS/zipalign -f -p 4 "$APK_IN" app-aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out app-debug-final.apk app-aligned.apk
+          $BUILD_TOOLS/apksigner verify --verbose app-debug-final.apk
+
       - name: Subir APK compilado
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app-debug-final.apk
+
 
 
 
