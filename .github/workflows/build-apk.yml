@@ -1,8 +1,8 @@
-name: Compilador APK Android
+name: Build APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, principal ]
   workflow_dispatch:
 
 jobs:
@@ -22,15 +22,19 @@ jobs:
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v3
 
-      -       - name: Generar Keystore temporal
+      - name: Generar Keystore temporal
         run: |
           keytool -genkey -v -keystore app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
         continue-on-error: true
 
       - name: Compilar APK Debug
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          if [ -f "./gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
 
       - name: Subir APK compilado
         uses: actions/upload-artifact@v4
@@ -38,9 +42,3 @@ jobs:
           name: app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
 
-
-      - name: Subir APK compilado
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
